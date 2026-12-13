@@ -1,0 +1,139 @@
+name: Windows portable release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Release tag to create (for example v2026.12.12)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust for Windows MSVC
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            src-tauri -> src-tauri/target
+
+      - name: Restore ONNX models and runtime DLL
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $resources = Join-Path $env:GITHUB_WORKSPACE 'src-tauri\resources'
+          $voices = @('shoon', 'thazin', 'ko-banyar', 'htet-myat')
+          foreach ($voice in $voices) {
+            New-Item -ItemType Directory -Path (Join-Path $resources "onnx\$voice") -Force | Out-Null
+          }
+
+          # SHA-256 values are pinned to the model files checked against the Python reference.
+          $models = @(
+            @{ Voice = 'shoon'; File = 'encoder.onnx'; Sha256 = '96D01EA2E861CFC38B0423B56F56896404A786382B2AF1F4A8299464DF6B06AE' },
+            @{ Voice = 'shoon'; File = 'decoder.onnx'; Sha256 = '317C6248BBEE3091152333E0D9976C3005BBF30E131552D4FB2585E879291814' },
+            @{ Voice = 'thazin'; File = 'encoder.onnx'; Sha256 = '61F4E9C34624540D8E9AB8163F741B785BC2F17F7DB8A98694AA87720D1FA7CD' },
+            @{ Voice = 'thazin'; File = 'decoder.onnx'; Sha256 = '2FEA887904A2E7098757E4A1A111B6C59CEAE8F1CE76F78F8600CB0E66E58824' },
+            @{ Voice = 'ko-banyar'; File = 'encoder.onnx'; Sha256 = '272EA5129A268995D17E7C551380FA021300D275F6D1D8C4C4B267BF389F6C77' },
+            @{ Voice = 'ko-banyar'; File = 'decoder.onnx'; Sha256 = '021077F87009FD406C0B83645C94401F03C4F69CD767A5FB8197D3BA659D250C' },
+            @{ Voice = 'htet-myat'; File = 'encoder.onnx'; Sha256 = 'C9DDD2726904C91A56F3DC9BB43BBF3E75A6F472A820E4E61DB4E25AF617B5BD' },
+            @{ Voice = 'htet-myat'; File = 'decoder.onnx'; Sha256 = '408DF3EB84F516D27A2A09D416572CA58712412148C5FD2FD403DF225C727F48' }
+          )
+
+          function Invoke-DownloadWithRetry {
+            param([Parameter(Mandatory)][string]$Uri, [Parameter(Mandatory)][string]$Path)
+            for ($attempt = 1; $attempt -le 5; $attempt++) {
+              try {
+                Invoke-WebRequest -Uri $Uri -OutFile $Path -MaximumRedirection 10 -TimeoutSec 900
+                if (-not (Test-Path -LiteralPath $Path) -or (Get-Item -LiteralPath $Path).Length -eq 0) {
+                  throw "Download produced an empty file: $Uri"
+                }
+                return
+              }
+              catch {
+                Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+                if ($attempt -eq 5) { throw }
+                Start-Sleep -Seconds ([Math]::Min(30, 2 * $attempt))
+              }
+            }
+          }
+
+          foreach ($model in $models) {
+            $relative = "onnx/$($model.Voice)/$($model.File)"
+            $destination = Join-Path $resources ("onnx\{0}\{1}" -f $model.Voice, $model.File)
+            $uri = "https://huggingface.co/YeeNyunn/nara-mini-v1/resolve/main/$relative"
+            Invoke-DownloadWithRetry -Uri $uri -Path $destination
+            $actual = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash
+            if ($actual -ne $model.Sha256) {
+              throw "SHA-256 mismatch for $relative. Expected $($model.Sha256), got $actual."
+            }
+            Write-Host "Verified $relative ($((Get-Item -LiteralPath $destination).Length) bytes)"
+          }
+
+          # Pin the Microsoft package and verify the extracted DLL hash/version.
+          $ortVersion = '1.32.0'
+          $package = Join-Path $env:RUNNER_TEMP "microsoft.ml.onnxruntime.$ortVersion.nupkg"
+          $packageUrl = "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/$ortVersion/microsoft.ml.onnxruntime.$ortVersion.nupkg"
+          Invoke-DownloadWithRetry -Uri $packageUrl -Path $package
+          $expanded = Join-Path $env:RUNNER_TEMP "onnxruntime-nuget-$ortVersion"
+          Remove-Item -LiteralPath $expanded -Recurse -Force -ErrorAction SilentlyContinue
+          Expand-Archive -LiteralPath $package -DestinationPath $expanded -Force
+          $runtimeSource = Join-Path $expanded 'runtimes\win-x64\native\onnxruntime.dll'
+          if (-not (Test-Path -LiteralPath $runtimeSource)) {
+            throw "The pinned NuGet package does not contain the expected x64 runtime DLL: $runtimeSource"
+          }
+          $runtimeHash = (Get-FileHash -LiteralPath $runtimeSource -Algorithm SHA256).Hash
+          $expectedRuntimeHash = '443C0065FCDBA17618DDEF05050308F4B471893C5C7DA0337D6957C9073AD8A7'
+          if ($runtimeHash -ne $expectedRuntimeHash) {
+            throw "ONNX Runtime DLL SHA-256 mismatch. Expected $expectedRuntimeHash, got $runtimeHash."
+          }
+          $runtimeVersion = (Get-Item -LiteralPath $runtimeSource).VersionInfo.ProductVersion
+          if (-not $runtimeVersion.StartsWith('1.32.0.', [StringComparison]::Ordinal)) {
+            throw "Unexpected ONNX Runtime DLL version: $runtimeVersion"
+          }
+          Copy-Item -LiteralPath $runtimeSource -Destination (Join-Path $resources 'onnxruntime.dll') -Force
+
+          foreach ($voice in $voices) {
+            foreach ($file in @('encoder.onnx', 'decoder.onnx', 'voice.json')) {
+              $path = Join-Path $resources ("onnx\{0}\{1}" -f $voice, $file)
+              if (-not (Test-Path -LiteralPath $path) -or (Get-Item -LiteralPath $path).Length -eq 0) {
+                throw "Required model resource is missing or empty: $path"
+              }
+            }
+          }
+          Write-Host "Verified ONNX Runtime $runtimeVersion and all 8 voice model files."
+
+      - name: Install Tauri CLI
+        shell: pwsh
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Build and package portable ZIP
+        shell: pwsh
+        run: .\package-portable.ps1
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag_name || github.ref_name }}
+          name: Voice Box MM ${{ inputs.tag_name || github.ref_name }}
+          files: release-portable/VoiceBoxMM-v2026.12.12-win64.zip
+          fail_on_unmatched_files: true

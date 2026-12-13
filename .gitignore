@@ -1,0 +1,23 @@
+# Rust and Tauri generated output
+/src-tauri/target/
+/src-tauri/gen/
+/src-tauri/.tauri/
+
+# ONNX model weights are fetched by the release workflow.
+/src-tauri/resources/onnx/**/*.onnx
+!/src-tauri/resources/onnx/**/voice.json
+
+# Runtime is fetched from the pinned Microsoft ONNX Runtime NuGet package.
+/src-tauri/resources/onnxruntime.dll
+
+# Portable build outputs
+/release-portable/
+*.zip
+*.tar.gz
+*.rar
+
+# IDE and operating-system noise
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
