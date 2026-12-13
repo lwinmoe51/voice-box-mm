@@ -1,193 +1,457 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0A0B0D" />
-    <title>Voice Box MM</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <div class="app-frame">
-      <header class="topbar">
-        <a class="brand" href="#" aria-label="Voice Box MM home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none"><path d="M7 13v6h5l7 5V8l-7 5H7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M23 12a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          </span>
-          <span class="brand-copy"><strong>Voice Box MM</strong><span>BURMESE &amp; ENGLISH VOICE STUDIO</span></span>
-        </a>
-        <div class="header-actions">
-          <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">
-            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.6 8.6 0 0 1 8.7 3.8 8.7 8.7 0 1 0 20.2 15.3Z"/></svg>
-          </button>
-          <button class="button button-quiet about-button" id="about-button" type="button">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M10 9v4m0-7h.01"/></svg>
-            <span>About &amp; Licenses</span>
-          </button>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#0A0B0D" />
+        <title>Voice Box MM</title>
+        <link rel="stylesheet" href="./styles.css" />
+    </head>
+    <body>
+        <div class="app-frame">
+            <header class="topbar">
+                <a class="brand" href="#" aria-label="Voice Box MM home">
+                    <span class="brand-mark" aria-hidden="true"
+                        ><img src="./assets/logo.png" alt=""
+                    /></span>
+                    <span class="brand-copy"
+                        ><strong>Voice Box MM</strong
+                        ><span>BURMESE &amp; ENGLISH VOICE STUDIO</span></span
+                    >
+                </a>
+                <div class="header-actions">
+                    <button
+                        class="icon-button"
+                        id="theme-toggle"
+                        type="button"
+                        aria-label="Switch to light theme"
+                        title="Switch theme"
+                    >
+                        <svg
+                            class="theme-icon theme-icon-sun"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <circle cx="12" cy="12" r="4" />
+                            <path
+                                d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+                            />
+                        </svg>
+                        <svg
+                            class="theme-icon theme-icon-moon"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M20.2 15.3A8.6 8.6 0 0 1 8.7 3.8 8.7 8.7 0 1 0 20.2 15.3Z"
+                            />
+                        </svg>
+                    </button>
+                    <button
+                        class="button button-quiet about-button"
+                        id="about-button"
+                        type="button"
+                    >
+                        <svg viewBox="0 0 20 20" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7.2" />
+                            <path d="M10 9v4m0-7h.01" />
+                        </svg>
+                        <span>About &amp; Licenses</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="workspace">
+                <section class="intro" aria-labelledby="page-title">
+                    <div>
+                        <p class="eyebrow">
+                            <span class="status-dot"></span> PRIVATE, ON-DEVICE
+                            VOICE STUDIO
+                        </p>
+                        <h1 id="page-title">Give your words a voice.</h1>
+                        <p class="intro-copy">
+                            Prepare Burmese or English narration, choose a
+                            voice, and set up your export.
+                        </p>
+                    </div>
+                    <div class="engine-badge">
+                        <span class="engine-pulse"></span
+                        ><span>Ready for a new session</span>
+                    </div>
+                </section>
+
+                <section
+                    class="panel progress-panel"
+                    id="progress-panel"
+                    aria-labelledby="progress-title"
+                    hidden
+                >
+                    <div class="progress-heading">
+                        <div>
+                            <p class="section-kicker">VOICE GENERATION</p>
+                            <h2 id="progress-title">Preparing your audio</h2>
+                        </div>
+                        <strong class="progress-percent" id="progress-percent"
+                            >0%</strong
+                        >
+                    </div>
+                    <div
+                        class="progress-track"
+                        role="progressbar"
+                        aria-label="Audio generation progress"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                        id="progress-track"
+                    >
+                        <span id="progress-fill"></span>
+                    </div>
+                    <div class="progress-details">
+                        <span id="progress-status" aria-live="polite"
+                            >Waiting for synthesis…</span
+                        >
+                        <span id="progress-file"></span>
+                    </div>
+                    <section
+                        class="completion-card"
+                        id="completion-card"
+                        aria-labelledby="completion-title"
+                        hidden
+                    >
+                        <div class="completion-heading">
+                            <span class="completion-check" aria-hidden="true"
+                                >✓</span
+                            >
+                            <div>
+                                <h3 id="completion-title">
+                                    Your narration is ready
+                                </h3>
+                                <p id="completion-time"></p>
+                            </div>
+                            <button
+                                class="button button-quiet license-link"
+                                id="completion-license"
+                                type="button"
+                            >
+                                License &amp; notices
+                            </button>
+                        </div>
+                        <ul class="generated-files" id="generated-files"></ul>
+                        <div class="audio-preview">
+                            <div class="audio-preview-label">
+                                <span class="audio-pulse"></span
+                                ><span>Quick preview</span
+                                ><span id="audio-preview-name"></span>
+                            </div>
+                            <audio
+                                id="audio-preview-player"
+                                controls
+                                preload="metadata"
+                            ></audio>
+                        </div>
+                    </section>
+                </section>
+
+                <div class="workspace-grid">
+                    <section
+                        class="panel editor-panel"
+                        aria-labelledby="editor-title"
+                    >
+                        <div class="panel-heading editor-heading">
+                            <div>
+                                <p class="section-kicker">
+                                    01 <span>·</span> YOUR SCRIPT
+                                </p>
+                                <h2 id="editor-title">Text editor</h2>
+                            </div>
+                            <button
+                                class="button button-quiet clear-button"
+                                id="clear-text"
+                                type="button"
+                                disabled
+                            >
+                                <svg viewBox="0 0 20 20" aria-hidden="true">
+                                    <path
+                                        d="M4 5h12m-9 0V3.5h6V5m-7 0 .6 11h6.8L14 5M8 8v5m4-5v5"
+                                    />
+                                </svg>
+                                Clear
+                            </button>
+                        </div>
+                        <div class="editor-wrap">
+                            <label class="visually-hidden" for="script-text"
+                                >Narration text</label
+                            >
+                            <textarea
+                                id="script-text"
+                                spellcheck="false"
+                                placeholder="မင်္ဂလာပါ။ သင့်စာသားကို ဒီနေရာမှာ ရေးပါ သို့မဟုတ် ကူးထည့်ပါ။&#10;&#10;Hello! Your narration starts here…"
+                                aria-describedby="editor-note"
+                            ></textarea>
+                            <div class="editor-watermark" aria-hidden="true">
+                                VOICE BOX MM
+                            </div>
+                        </div>
+                        <div class="editor-footer">
+                            <p class="editor-note" id="editor-note">
+                                <span class="tiny-check">✓</span> Script stays
+                                on this device.
+                            </p>
+                            <div class="live-stats" aria-live="polite">
+                                <span
+                                    ><strong id="char-count">0</strong
+                                    ><span>characters</span></span
+                                >
+                                <i></i>
+                                <span
+                                    ><strong id="word-count">0</strong
+                                    ><span>words</span></span
+                                >
+                            </div>
+                        </div>
+                    </section>
+
+                    <aside
+                        class="panel settings-panel"
+                        aria-labelledby="settings-title"
+                    >
+                        <div class="panel-heading settings-heading">
+                            <div>
+                                <p class="section-kicker">
+                                    02 <span>·</span> OUTPUT SETUP
+                                </p>
+                                <h2 id="settings-title">Voice &amp; export</h2>
+                            </div>
+                            <span class="settings-number">01—05</span>
+                        </div>
+
+                        <div class="settings-form">
+                            <div class="field-group">
+                                <label class="field-label" for="voice-select"
+                                    ><span class="field-index">01</span>
+                                    Voice</label
+                                >
+                                <div class="select-wrap">
+                                    <select id="voice-select">
+                                        <option value="shoon">
+                                            Shoon · Warm &amp; clear
+                                        </option>
+                                        <option value="thazin">Thazin</option>
+                                        <option value="ko-banyar">
+                                            Ko Banyar
+                                        </option>
+                                        <option value="htet-myat">
+                                            Htet Myat
+                                        </option>
+                                    </select>
+                                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="m4 6 4 4 4-4" />
+                                    </svg>
+                                </div>
+                                <p class="field-hint">
+                                    Choose the voice for your narration.
+                                </p>
+                            </div>
+
+                            <div class="field-group speed-group">
+                                <div class="range-label-row">
+                                    <label
+                                        class="field-label"
+                                        for="speed-slider"
+                                        ><span class="field-index">02</span>
+                                        Speaking speed</label
+                                    >
+                                    <output id="speed-value" for="speed-slider"
+                                        >1.00×</output
+                                    >
+                                </div>
+                                <input
+                                    id="speed-slider"
+                                    class="speed-slider"
+                                    type="range"
+                                    min="0.75"
+                                    max="1.5"
+                                    step="0.05"
+                                    value="1"
+                                />
+                                <div class="range-ends">
+                                    <span>0.75×</span><span>1.50×</span>
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="format-select"
+                                    ><span class="field-index">03</span> Output
+                                    format</label
+                                >
+                                <div class="select-wrap">
+                                    <select id="format-select">
+                                        <option value="mp3">
+                                            MP3 · Compact
+                                        </option>
+                                        <option value="wav">
+                                            WAV · Uncompressed
+                                        </option>
+                                    </select>
+                                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="m4 6 4 4 4-4" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="folder-path"
+                                    ><span class="field-index">04</span> Save
+                                    location</label
+                                >
+                                <div class="folder-row">
+                                    <input
+                                        id="folder-path"
+                                        type="text"
+                                        placeholder="Choose where to save"
+                                        readonly
+                                        aria-label="Selected output folder"
+                                    />
+                                    <button
+                                        class="button button-outline folder-button"
+                                        id="choose-folder"
+                                        type="button"
+                                    >
+                                        <svg
+                                            viewBox="0 0 20 20"
+                                            aria-hidden="true"
+                                        >
+                                            <path
+                                                d="M2.8 5.5h5l1.6 1.8h7.8v8.9H2.8V5.5Z"
+                                            />
+                                            <path d="M2.8 8h14.4" />
+                                        </svg>
+                                        <span>Choose</span>
+                                    </button>
+                                </div>
+                                <p class="field-hint" id="folder-hint">
+                                    Files are saved to a folder you choose.
+                                </p>
+                            </div>
+
+                            <div class="field-group filename-group">
+                                <label class="field-label" for="filename-input"
+                                    ><span class="field-index">05</span> File
+                                    name</label
+                                >
+                                <div class="filename-wrap">
+                                    <input
+                                        id="filename-input"
+                                        type="text"
+                                        placeholder="e.g. narration"
+                                        autocomplete="off"
+                                        spellcheck="false"
+                                    />
+                                    <span
+                                        class="file-extension"
+                                        id="extension-preview"
+                                        >.mp3</span
+                                    >
+                                </div>
+                                <p
+                                    class="field-hint validation-hint"
+                                    id="filename-hint"
+                                >
+                                    Use a name without the file extension.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="generate-area">
+                            <button
+                                class="button button-primary generate-button"
+                                id="generate-button"
+                                type="button"
+                                disabled
+                            >
+                                <span>Generate voice</span>
+                                <svg viewBox="0 0 20 20" aria-hidden="true">
+                                    <path d="M4 10h11m-4-4 4 4-4 4" />
+                                </svg>
+                            </button>
+                            <p class="generate-hint" id="generate-hint">
+                                Add text, choose a save folder, and enter a
+                                valid file name to continue.
+                            </p>
+                            <p
+                                class="output-preview"
+                                id="output-preview"
+                                aria-live="polite"
+                            >
+                                Output preview <strong>narration.mp3</strong>
+                            </p>
+                        </div>
+                    </aside>
+                </div>
+
+                <footer class="workspace-footer">
+                    <span
+                        ><span class="footer-dot"></span> Powered by Nara Mini
+                        v1 <span class="footer-divider">/</span> Local
+                        synthesis</span
+                    >
+                    <span>🤖Robot developed with love.</span>
+                    <span>Made for Burmese &amp; English</span>
+                </footer>
+            </main>
         </div>
-      </header>
 
-      <main class="workspace">
-        <section class="intro" aria-labelledby="page-title">
-          <div>
-            <p class="eyebrow"><span class="status-dot"></span> PRIVATE, ON-DEVICE VOICE STUDIO</p>
-            <h1 id="page-title">Give your words a voice.</h1>
-            <p class="intro-copy">Prepare Burmese or English narration, choose a voice, and set up your export.</p>
-          </div>
-          <div class="engine-badge"><span class="engine-pulse"></span><span>Ready for a new session</span></div>
-        </section>
-
-        <section class="panel progress-panel" id="progress-panel" aria-labelledby="progress-title" hidden>
-          <div class="progress-heading">
-            <div>
-              <p class="section-kicker">VOICE GENERATION</p>
-              <h2 id="progress-title">Preparing your audio</h2>
-            </div>
-            <strong class="progress-percent" id="progress-percent">0%</strong>
-          </div>
-          <div class="progress-track" role="progressbar" aria-label="Audio generation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
-            <span id="progress-fill"></span>
-          </div>
-          <div class="progress-details">
-            <span id="progress-status" aria-live="polite">Waiting for synthesis…</span>
-            <span id="progress-file"></span>
-          </div>
-          <section class="completion-card" id="completion-card" aria-labelledby="completion-title" hidden>
-            <div class="completion-heading">
-              <span class="completion-check" aria-hidden="true">✓</span>
-              <div><h3 id="completion-title">Your narration is ready</h3><p id="completion-time"></p></div>
-              <button class="button button-quiet license-link" id="completion-license" type="button">License &amp; notices</button>
-            </div>
-            <ul class="generated-files" id="generated-files"></ul>
-            <div class="audio-preview">
-              <div class="audio-preview-label"><span class="audio-pulse"></span><span>Quick preview</span><span id="audio-preview-name"></span></div>
-              <audio id="audio-preview-player" controls preload="metadata"></audio>
-            </div>
-          </section>
-        </section>
-
-        <div class="workspace-grid">
-          <section class="panel editor-panel" aria-labelledby="editor-title">
-            <div class="panel-heading editor-heading">
-              <div>
-                <p class="section-kicker">01 <span>·</span> YOUR SCRIPT</p>
-                <h2 id="editor-title">Text editor</h2>
-              </div>
-              <button class="button button-quiet clear-button" id="clear-text" type="button" disabled>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12m-9 0V3.5h6V5m-7 0 .6 11h6.8L14 5M8 8v5m4-5v5"/></svg>
-                Clear
-              </button>
-            </div>
-            <div class="editor-wrap">
-              <label class="visually-hidden" for="script-text">Narration text</label>
-              <textarea id="script-text" spellcheck="false" placeholder="မင်္ဂလာပါ။ သင့်စာသားကို ဒီနေရာမှာ ရေးပါ သို့မဟုတ် ကူးထည့်ပါ။&#10;&#10;Hello! Your narration starts here…" aria-describedby="editor-note"></textarea>
-              <div class="editor-watermark" aria-hidden="true">VOICE BOX MM</div>
-            </div>
-            <div class="editor-footer">
-              <p class="editor-note" id="editor-note"><span class="tiny-check">✓</span> Script stays on this device.</p>
-              <div class="live-stats" aria-live="polite">
-                <span><strong id="char-count">0</strong><span>characters</span></span>
-                <i></i>
-                <span><strong id="word-count">0</strong><span>words</span></span>
-              </div>
-            </div>
-          </section>
-
-          <aside class="panel settings-panel" aria-labelledby="settings-title">
-            <div class="panel-heading settings-heading">
-              <div>
-                <p class="section-kicker">02 <span>·</span> OUTPUT SETUP</p>
-                <h2 id="settings-title">Voice &amp; export</h2>
-              </div>
-              <span class="settings-number">01—05</span>
-            </div>
-
-            <div class="settings-form">
-              <div class="field-group">
-                <label class="field-label" for="voice-select"><span class="field-index">01</span> Voice</label>
-                <div class="select-wrap">
-                  <select id="voice-select">
-                    <option value="shoon">Shoon · Warm &amp; clear</option>
-                    <option value="thazin">Thazin</option>
-                    <option value="ko-banyar">Ko Banyar</option>
-                    <option value="htet-myat">Htet Myat</option>
-                  </select>
-                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+        <dialog
+            class="about-dialog"
+            id="about-dialog"
+            aria-labelledby="about-title"
+        >
+            <div class="dialog-heading">
+                <div>
+                    <p class="section-kicker">VOICE BOX MM</p>
+                    <h2 id="about-title">About &amp; Licenses</h2>
                 </div>
-                <p class="field-hint">Choose the voice for your narration.</p>
-              </div>
-
-              <div class="field-group speed-group">
-                <div class="range-label-row">
-                  <label class="field-label" for="speed-slider"><span class="field-index">02</span> Speaking speed</label>
-                  <output id="speed-value" for="speed-slider">1.00×</output>
-                </div>
-                <input id="speed-slider" class="speed-slider" type="range" min="0.75" max="1.5" step="0.05" value="1" />
-                <div class="range-ends"><span>0.75×</span><span>1.50×</span></div>
-              </div>
-
-              <div class="field-group">
-                <label class="field-label" for="format-select"><span class="field-index">03</span> Output format</label>
-                <div class="select-wrap">
-                  <select id="format-select">
-                    <option value="mp3">MP3 · Compact</option>
-                    <option value="wav">WAV · Uncompressed</option>
-                  </select>
-                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-                </div>
-              </div>
-
-              <div class="field-group">
-                <label class="field-label" for="folder-path"><span class="field-index">04</span> Save location</label>
-                <div class="folder-row">
-                  <input id="folder-path" type="text" placeholder="Choose where to save" readonly aria-label="Selected output folder" />
-                  <button class="button button-outline folder-button" id="choose-folder" type="button">
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.8 5.5h5l1.6 1.8h7.8v8.9H2.8V5.5Z"/><path d="M2.8 8h14.4"/></svg>
-                    <span>Choose</span>
-                  </button>
-                </div>
-                <p class="field-hint" id="folder-hint">Files are saved to a folder you choose.</p>
-              </div>
-
-              <div class="field-group filename-group">
-                <label class="field-label" for="filename-input"><span class="field-index">05</span> File name</label>
-                <div class="filename-wrap">
-                  <input id="filename-input" type="text" placeholder="e.g. narration" autocomplete="off" spellcheck="false" />
-                  <span class="file-extension" id="extension-preview">.mp3</span>
-                </div>
-                <p class="field-hint validation-hint" id="filename-hint">Use a name without the file extension.</p>
-              </div>
+                <button
+                    class="icon-button dialog-close"
+                    id="close-about"
+                    type="button"
+                    aria-label="Close dialog"
+                >
+                    ×
+                </button>
             </div>
-
-            <div class="generate-area">
-              <button class="button button-primary generate-button" id="generate-button" type="button" disabled>
-                <span>Generate voice</span>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg>
-              </button>
-              <p class="generate-hint" id="generate-hint">Add text, choose a save folder, and enter a valid file name to continue.</p>
-              <p class="output-preview" id="output-preview" aria-live="polite">Output preview <strong>narration.mp3</strong></p>
+            <p class="dialog-intro">
+                Voice Box MM runs speech synthesis locally on your device.
+            </p>
+            <p class="dialog-intro">
+                Voice Box MM was developed by
+                <a
+                    href="https://www.linkedin.com/in/lwin-moe-13918519a/"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Lwin Moe.(🤖Robot)</a
+                >
+                Voice Box MM uses the Nara Mini v1 model, created by the Nara
+                Audio team. See the
+                <a href="https://naraaudio.app" target="_blank" rel="noreferrer"
+                    >Nara Audio project</a
+                >
+                and
+                <a
+                    href="https://huggingface.co/YeeNyunn/nara-mini-v1"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Nara Mini v1 model page</a
+                >. Nara Mini v1 and bundled third-party components are provided
+                under their respective Apache License 2.0 terms; notices follow.
+            </p>
+            <div class="license-content" id="license-content">
+                <p class="field-hint">
+                    License details load when you open this panel.
+                </p>
             </div>
-          </aside>
-        </div>
-
-        <footer class="workspace-footer">
-          <span><span class="footer-dot"></span> Powered by Nara Mini v1 <span class="footer-divider">/</span> Local synthesis</span>
-          <span>Made for Burmese &amp; English</span>
-        </footer>
-      </main>
-    </div>
-
-    <dialog class="about-dialog" id="about-dialog" aria-labelledby="about-title">
-      <div class="dialog-heading">
-        <div><p class="section-kicker">VOICE BOX MM</p><h2 id="about-title">About &amp; Licenses</h2></div>
-        <button class="icon-button dialog-close" id="close-about" type="button" aria-label="Close dialog">×</button>
-      </div>
-      <p class="dialog-intro">Voice Box MM runs speech synthesis locally on your device.</p>
-      <p class="dialog-intro">Voice Box MM uses the Nara Mini v1 model, created by the Nara Audio team. See the <a href="https://naraaudio.app" target="_blank" rel="noreferrer">Nara Audio project</a> and <a href="https://huggingface.co/YeeNyunn/nara-mini-v1" target="_blank" rel="noreferrer">Nara Mini v1 model page</a>. Nara Mini v1 and bundled third-party components are provided under their respective Apache License 2.0 terms; notices follow.</p>
-      <div class="license-content" id="license-content"><p class="field-hint">License details load when you open this panel.</p></div>
-    </dialog>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="./main.js"></script>
-  </body>
+        </dialog>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <script type="module" src="./main.js"></script>
+    </body>
 </html>

@@ -1,4 +1,8 @@
-use std::{collections::HashMap, path::PathBuf, sync::Mutex};
+use std::{
+    collections::HashMap,
+    path::PathBuf,
+    sync::{atomic::AtomicBool, Arc, Mutex},
+};
 use tauri::Manager;
 
 mod commands;
@@ -6,7 +10,8 @@ pub mod tts;
 
 pub struct BackendState {
     pub resources_dir: PathBuf,
-    pub engines: Mutex<HashMap<String, tts::engine::Engine>>,
+    pub engines: Arc<Mutex<HashMap<String, tts::engine::Engine>>>,
+    pub is_generating: Arc<AtomicBool>,
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -44,7 +49,8 @@ pub fn run() {
             crate::tts::engine::initialize_ort(&resources)?;
             app.manage(BackendState {
                 resources_dir: resources,
-                engines: Mutex::new(HashMap::new()),
+                engines: Arc::new(Mutex::new(HashMap::new())),
+                is_generating: Arc::new(AtomicBool::new(false)),
             });
             Ok(())
         })

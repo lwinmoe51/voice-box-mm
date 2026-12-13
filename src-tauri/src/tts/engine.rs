@@ -121,17 +121,31 @@ impl Engine {
     }
 
     pub fn synthesize(&mut self, text: &str, speed: f32) -> Result<Vec<f32>, Box<dyn Error>> {
+        self.synthesize_with_progress(text, speed, |_, _| {})
+    }
+
+    pub fn synthesize_with_progress<F>(
+        &mut self,
+        text: &str,
+        speed: f32,
+        mut on_piece: F,
+    ) -> Result<Vec<f32>, Box<dyn Error>>
+    where
+        F: FnMut(usize, usize),
+    {
         if !speed.is_finite() || speed <= 0.0 {
             return Err(failure("speed must be a finite number greater than zero").into());
         }
         let chunks = text_to_token_ids(text, &self.metadata.vocab, &self.resources_dir, true)?;
         let mut audio = Vec::new();
-        for tokens in chunks {
+        let total_chunks = chunks.len();
+        for (index, tokens) in chunks.into_iter().enumerate() {
             if !audio.is_empty() {
                 audio.resize(audio.len() + INTER_CHUNK_SILENCE, 0.0);
             }
             let samples = self.synthesize_chunk(&tokens, speed)?;
             audio.extend(samples);
+            on_piece(index + 1, total_chunks);
         }
         for sample in &mut audio {
             *sample = sample.clamp(-1.0, 1.0);

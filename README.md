@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/voice-box-mm.png" alt="Voice Box MM logo" width="190" />
+  <img src="assets/readme-logo.png" alt="Voice Box MM Saung-Gauk Wave Box logo" width="160" height="160" />
 </p>
 
 <h1 align="center">Voice Box MM <sup>v2026.12.12</sup></h1>

@@ -3,6 +3,11 @@
 /src-tauri/gen/
 /src-tauri/.tauri/
 
+# Keep generated application icons and artwork in Git so release builds use the brand assets.
+!/src-tauri/icons/**
+!/assets/*.png
+!/src/assets/*.png
+
 # ONNX model weights are fetched by the release workflow.
 /src-tauri/resources/onnx/**/*.onnx
 !/src-tauri/resources/onnx/**/voice.json

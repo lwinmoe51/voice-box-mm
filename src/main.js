@@ -84,6 +84,7 @@ function updateControls() {
 
   const ready = hasText && hasFolder && validName;
   generateButton.disabled = !ready || isGenerating;
+  generateButton.querySelector("span").textContent = isGenerating ? "Generating..." : "Generate Voice";
   if (!hasText) generateHint.textContent = "Add narration text to get started.";
   else if (!hasFolder) generateHint.textContent = "Choose a save folder for your audio.";
   else if (!validName) generateHint.textContent = "Enter a valid file name to continue.";
@@ -139,19 +140,8 @@ document.querySelector("#choose-folder").addEventListener("click", async (event)
   }
 });
 
-const generationInputs = [
-  scriptInput,
-  document.querySelector("#voice-select"),
-  speedSlider,
-  formatSelect,
-  document.querySelector("#choose-folder"),
-  filenameInput,
-];
-
 function setGenerationBusy(busy) {
   isGenerating = busy;
-  generationInputs.forEach((input) => { input.disabled = busy; });
-  document.querySelector("#clear-text").disabled = busy || !scriptInput.value.length;
   updateControls();
 }
 
