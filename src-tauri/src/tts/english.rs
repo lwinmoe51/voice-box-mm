@@ -48,6 +48,11 @@ fn espeak_stdin_bytes(text: &str) -> Vec<u8> {
 
 fn phonemize_run(run: &str, executable: &Path, data_dir: &Path) -> Option<String> {
     let mut command = Command::new(executable);
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
     command
         .args(["--ipa=3", "-q", "-v", "en-us", "--stdin"])
         .env("ESPEAK_DATA_PATH", data_dir)
